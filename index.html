@@ -1193,7 +1193,7 @@ var FEEDBACK_GOOGLE = _CFG.google||"";    // Google 表单链接，例如 https:
 var FEEDBACK_TENCENT = _CFG.tencent||"";  // 腾讯问卷链接，例如 https://wj.qq.com/s2/xxxx/xxxx/
 // 可选：Google 表单里"版本/国家/语言"那道简答题的编号（形如 entry.123456789）。填了以后会自动带入，留空也能用。
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.14.2";
+var VERSION = "MVP v0.14.3";
 var VERIFIED_ON = "2026-11-17";   // 全部国家号码的统一核实日期；某国单独复核后，在该国数据里加 v:"YYYY-MM-DD"
 // 固定的正式网址：分享、锁屏图片一律用它，不用当前地址栏（避免分享出 file:// 或预览地址）。分享链接里永远不放任何个人信息。
 var SITE_URL = "https://jackyyhhxjyxn.github.io/emergency-card/";
@@ -1279,7 +1279,8 @@ EU:{f:"🇪🇺",zh:"欧盟其他国家",en:"Other EU countries",lvl:"A",v:"2026
 US:{f:"🇺🇸",zh:"美国",en:"United States",lvl:"A",v:"2026-11-24",amb:"911",nums:[],
   notes:[["911 为警察、消防、急救统一号码。","911 covers police, fire and ambulance."]],src:[134]},
 CA:{f:"🇨🇦",zh:"加拿大",en:"Canada",lvl:"A",v:"2026-11-24",amb:"911",nums:[],
-  notes:[["911 为统一紧急号码。","911 is the emergency number."]],src:[135]},
+  notes:[["911 为统一紧急号码。","911 is the emergency number."],
+         ["努纳武特和努纳维克（魁北克最北部因纽特地区）不能拨 911：请向酒店或当地人确认急救号码。","No 911 in Nunavut or Nunavik (the Inuit region of far-northern Quebec): ask your hotel or a local for the emergency number."]],src:[135,192,193]},
 AU:{f:"🇦🇺",zh:"澳大利亚",en:"Australia",lvl:"A",amb:"000",nums:[["112","手机备用","From mobiles"],["106","听障文字电话 TTY","TTY (deaf / speech-impaired)"]],
   notes:[["000（Triple Zero）为主要紧急号码，免费。","Triple Zero (000) is the main emergency number and is free."],
          ["在澳大利亚不要拨 911；000 不能通过短信联系。","Do not use 911 in Australia; 000 cannot be reached by SMS."]],src:[16,17]},
@@ -2688,6 +2689,9 @@ SRC[149]=["日本《身体不适时的指南》（日本医师会监修，大分
 SRC[150]=["韩国京畿道政府网站：外国人安全教育教材（英文版）「구급차를 불러 주세요.」", "Gyeonggi Provincial Government (Korea): safety training book for foreigners (English edition): 구급차를 불러 주세요.", "https://ggsec.gg.go.kr/resources/files/%EC%99%B8%EA%B5%AD%EC%9D%B8%EC%9A%A9%20%EA%B5%90%EC%9E%AC_%EC%98%81%EC%96%B4%ED%8C%90_a15c742f-5f11-4166-92ca-55428ec72cb6.pdf"];
 var SRCK={"1":"gov","2":"gov","3":"gov","4":"gov","5":"other","6":"other","7":"gov","8":"other","9":"gov","10":"gov","11":"other","12":"gov","13":"gov","14":"gov","15":"pro","16":"gov","17":"gov","18":"other","19":"pro","20":"other","21":"other","22":"pro","23":"gov","24":"other","25":"gov","26":"gov","27":"gov","28":"gov","29":"gov","30":"gov","31":"gov","32":"other","33":"gov","34":"gov","35":"gov","36":"gov","37":"other","38":"gov","39":"gov","40":"gov","41":"gov","42":"gov","43":"gov","44":"gov","45":"gov","46":"gov","47":"other","48":"tech","49":"tech","50":"tech","51":"tech","52":"other","53":"other","54":"other","55":"other","56":"other","57":"other","58":"other","59":"other","60":"other","61":"other","62":"other","63":"other","64":"other","65":"other","66":"other","67":"other","68":"other","69":"other","70":"other","71":"gov","72":"gov","73":"gov","74":"gov","75":"gov","76":"gov","77":"gov","78":"gov","79":"gov","80":"gov","81":"gov","82":"gov","83":"gov","84":"gov","85":"gov","86":"other","87":"tech","88":"tech","89":"tech","90":"gov","91":"gov","92":"gov","93":"pro","94":"pro","95":"gov","96":"gov","97":"tech","98":"gov","99":"gov","100":"gov","101":"pro","102":"pro","103":"gov","104":"tech","105":"gov","106":"gov","107":"pro","108":"gov","109":"pro","110":"gov","111":"pro","112":"gov","113":"gov","114":"guide","115":"pro","116":"gov","117":"gov","118":"gov","119":"gov","120":"tech","121":"other","122":"tech","123":"tech","124":"guide","125":"pro","126":"pro","127":"gov","128":"pro","129":"gov","130":"pro","131":"guide","132":"gov","133":"gov","134":"gov","135":"gov","136":"gov","137":"gov","138":"gov","139":"gov","140":"gov","141":"gov","142":"gov","143":"gov","144":"guide","145":"guide","146":"gov","147":"gov","148":"gov","149":"gov","150":"gov"};
 var SRC_OFF=[5, 6, 11, 15, 18, 20, 21, 24, 37, 47, 52, 53, 54, 55];
+SRC[192]=["加拿大皇家骑警：联系努纳武特 RCMP（努纳武特没有 911）","RCMP: Contact the Nunavut RCMP (no 911 service in Nunavut)","https://rcmp.ca/en/nunavut/corporate-information/contact-nunavut-rcmp"];
+SRC[193]=["努纳维克警察局：紧急呼叫中心（努纳维克没有 911）","Nunavik Police Service: Emergency Call Centre (no 911 in Nunavik)","https://www.nunavikpolice.ca/en/about/call-centre/"];
+SRCK["192"]="gov";SRCK["193"]="gov";
 var T8={
 nfBtn:["通知家人","Notify family"],
 nfBtnS:["把“需要急救 + 位置”发给紧急联系人（先打急救电话）","Send “need emergency help + location” to your emergency contacts (call the emergency number first)"],
