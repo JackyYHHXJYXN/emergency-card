@@ -1,5 +1,5 @@
 {
- "cv": "C3",
+ "cv": "C4",
  "built_on": "2026-12-05",
  "rows": [
   {
@@ -142,7 +142,7 @@
    "number": "1195",
    "note_zh": "救护：部分外国网页列为195，请以1195为准",
    "note_en": "Some foreign pages list 195; use 1195",
-   "source_url": "https://mops.gov.la/",
+   "source_url": "https://travel.gc.ca/destinations/laos",
    "verified_on": "2026-12-05"
   },
   {
@@ -153,7 +153,7 @@
    "number": "1191",
    "note_zh": "警察：部分外国网页列为191，请以1191为准",
    "note_en": "Some foreign pages list 191; use 1191",
-   "source_url": "https://mops.gov.la/",
+   "source_url": "https://travel.gc.ca/destinations/laos",
    "verified_on": "2026-12-05"
   },
   {
@@ -164,7 +164,7 @@
    "number": "1190",
    "note_zh": "火警：部分外国网页列为190，请以1190为准",
    "note_en": "Some foreign pages list 190; use 1190",
-   "source_url": "https://mops.gov.la/",
+   "source_url": "https://travel.gc.ca/destinations/laos",
    "verified_on": "2026-12-05"
   },
   {
