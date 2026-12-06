@@ -1183,6 +1183,7 @@ html.maxtext .steps li,html.maxtext .say li{flex-direction:column;gap:8px}
 <nav class="bnav" id="nav"><div class="bnav-in" id="navIn"></div></nav>
 
 <script src="config.js"></script>
+<script src="data/countries.js"></script>
 <script>
 /* ===================== 配置 CONFIG ===================== */
 // 反馈表单：两个都可以填。中国大陆访问不了 Google，所以大陆用户优先显示腾讯问卷，其他地区优先显示 Google 表单。
@@ -1193,7 +1194,7 @@ var FEEDBACK_GOOGLE = _CFG.google||"";    // Google 表单链接，例如 https:
 var FEEDBACK_TENCENT = _CFG.tencent||"";  // 腾讯问卷链接，例如 https://wj.qq.com/s2/xxxx/xxxx/
 // 可选：Google 表单里"版本/国家/语言"那道简答题的编号（形如 entry.123456789）。填了以后会自动带入，留空也能用。
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.14.2";
+var VERSION = "MVP v0.15.1";
 var VERIFIED_ON = "2026-11-17";   // 全部国家号码的统一核实日期；某国单独复核后，在该国数据里加 v:"YYYY-MM-DD"
 // 固定的正式网址：分享、锁屏图片一律用它，不用当前地址栏（避免分享出 file:// 或预览地址）。分享链接里永远不放任何个人信息。
 var SITE_URL = "https://jackyyhhxjyxn.github.io/emergency-card/";
@@ -1279,7 +1280,8 @@ EU:{f:"🇪🇺",zh:"欧盟其他国家",en:"Other EU countries",lvl:"A",v:"2026
 US:{f:"🇺🇸",zh:"美国",en:"United States",lvl:"A",v:"2026-11-24",amb:"911",nums:[],
   notes:[["911 为警察、消防、急救统一号码。","911 covers police, fire and ambulance."]],src:[134]},
 CA:{f:"🇨🇦",zh:"加拿大",en:"Canada",lvl:"A",v:"2026-11-24",amb:"911",nums:[],
-  notes:[["911 为统一紧急号码。","911 is the emergency number."]],src:[135]},
+  notes:[["911 为统一紧急号码。","911 is the emergency number."],
+         ["努纳武特和努纳维克（魁北克最北部因纽特地区）不能拨 911：请向酒店或当地人确认急救号码。","No 911 in Nunavut or Nunavik (the Inuit region of far-northern Quebec): ask your hotel or a local for the emergency number."]],src:[135,192,193]},
 AU:{f:"🇦🇺",zh:"澳大利亚",en:"Australia",lvl:"A",amb:"000",nums:[["112","手机备用","From mobiles"],["106","听障文字电话 TTY","TTY (deaf / speech-impaired)"]],
   notes:[["000（Triple Zero）为主要紧急号码，免费。","Triple Zero (000) is the main emergency number and is free."],
          ["在澳大利亚不要拨 911；000 不能通过短信联系。","Do not use 911 in Australia; 000 cannot be reached by SMS."]],src:[16,17]},
@@ -1641,6 +1643,74 @@ var lang=(function(){var q=/[?&]lang=(zh|en)/.exec(location.search);if(q)return 
 function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
 
+/* ===================== v0.15.0：合并内容工厂号码数据（data/countries.js → window.EC_DATA） =====================
+   叠加方式：原有国家的备用号码、说明、来源、等级保留；数据缺失或任一行格式不对 → 整份忽略。
+   必须放在 detect() 之前（新国家要参与时区识别）。新来源条目先存在 EC_SRC，等全部来源表定义完后再写入。 */
+var EC_CV="",EC_SRC={};
+T.dataVer=["数据版本","Data version"];
+(function(){try{
+  var D=window.EC_DATA;if(!D)return;
+  var SVC={ambulance:["救护车","Ambulance"],police:["报警","Police"],fire:["火警","Fire"],general:["紧急电话","Emergency"]};
+  /* 只新增下面 4 国；等级与时区写在代码里（时区依据 IANA zone1970.tab / backward）。
+     老挝、柬埔寨在 zone1970.tab 里并入 Asia/Bangkok（仍归泰国），这里只登记它们自己的时区名。 */
+  var NEW={LA:{lvl:"A",after:["VN"],tz:"Asia/Vientiane"},KH:{lvl:"A",after:["LA","VN"],tz:"Asia/Phnom_Penh"},
+    MN:{lvl:"A",after:["KR"],tz:"Asia/Ulaanbaatar Asia/Hovd Asia/Choibalsan Asia/Ulan_Bator"},
+    MX:{lvl:"A",after:["CA"],tz:"America/Mexico_City America/Cancun America/Merida America/Monterrey America/Matamoros America/Chihuahua America/Ciudad_Juarez America/Ojinaga America/Mazatlan America/Bahia_Banderas America/Hermosillo America/Tijuana America/Ensenada America/Santa_Isabel Mexico/General Mexico/BajaNorte Mexico/BajaSur"}};
+  function str(v,re){return typeof v==="string"&&re.test(v)}
+  var any=/\S/;
+  function okRow(r){return !!r&&str(r.cc,/^[A-Z]{2}$/)&&str(r.number,/^[0-9]{2,8}$/)&&str(r.svc,/^(ambulance|police|fire|general)$/)&&
+    str(r.country_zh,any)&&str(r.country_en,any)&&typeof r.note_zh==="string"&&typeof r.note_en==="string"&&
+    str(r.source_url,/^https:\/\/[^\s"'<>\\]+$/)&&str(r.verified_on,/^\d{4}-\d{2}-\d{2}$/)}
+  if(!str(D.cv,any)||!Array.isArray(D.rows)||!D.rows.length||!D.rows.every(okRow))return;
+  var by={};D.rows.forEach(function(r){(by[r.cc]=by[r.cc]||[]).push(r)});
+  var upd={},added=[],zones=[],src={},ids={},nextId=1000; /* 数据生成的来源从 1000 起编号；手工来源用小编号，两者不会互相覆盖 */
+ 
+  function srcId(r){var u=r.source_url;if(!ids[u]){var h=u.split("/")[2];ids[u]=nextId++;
+      src[ids[u]]={s:[r.country_zh+"急救号码来源（"+h+"）","Emergency number source for "+r.country_en+" ("+h+")",u],
+        k:/(\.(gov|gob)(\.[a-z]{2})?|\.gc\.ca)$/.test(h)?"gov":"other"}}
+    return ids[u]}
+  function addSrc(d,r){var i=srcId(r);if(d.src.indexOf(i)<0)d.src.push(i)}
+  /* 把一行号码追加到备用号码；同一号码的多个服务合并成一个按钮 */
+  function addNum(d,r,fresh){if(r.number===d.amb)if(r.svc==="ambulance"||r.svc==="general")return;
+    var l=SVC[r.svc],x=fresh[r.number];
+    if(x){x[1]+=" / "+l[0];x[2]+=" / "+l[1]}else{x=fresh[r.number]=[r.number,l[0],l[1]];d.nums.push(x)}
+    addSrc(d,r)}
+  Object.keys(by).forEach(function(c){
+    var rows=by[c],old=Object.prototype.hasOwnProperty.call(C,c)?C[c]:null;
+    if(!old&&!Object.prototype.hasOwnProperty.call(NEW,c))return;
+    var p=rows.filter(function(r){return r.svc==="ambulance"})[0]||rows.filter(function(r){return r.svc==="general"})[0];
+    var date=rows.map(function(r){return r.verified_on}).sort()[0];
+    var d,fresh={};
+    if(old){
+      d=Object.assign({},old,{nums:old.nums.slice(),src:old.src.slice()});
+      if(p&&p.number!==d.amb){d.amb=p.number;addSrc(d,p)}
+      var known={};known[d.amb]=1;d.nums.forEach(function(n){known[n[0]]=1});
+      rows.forEach(function(r){if(!known[r.number])addNum(d,r,fresh)});
+      var inData={};rows.forEach(function(r){inData[r.number]=1});
+      if([d.amb].concat(d.nums.map(function(n){return n[0]})).every(function(n){return inData[n]}))d.v=date;
+    }else{
+      if(!p)return;
+      d={f:String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1)),zh:p.country_zh,en:p.country_en,lvl:NEW[c].lvl,v:date,amb:p.number,nums:[],notes:[],src:[]};
+      addSrc(d,p);
+      var seen={};
+      [p].concat(rows.filter(function(r){return r!==p})).forEach(function(r){
+        if(r!==p)addNum(d,r,fresh);
+        var k=r.note_zh+"\n"+r.note_en;
+        if((r.note_zh||r.note_en)&&!seen[k]){seen[k]=1;d.notes.push([r.note_zh,r.note_en]);addSrc(d,r)}});
+      added.push(c);
+      NEW[c].tz.split(" ").forEach(function(z){zones.push([z,c])});
+    }
+    upd[c]=d;
+  });
+  /* 全部算完且没有出错，才一次性写入 */
+  Object.keys(upd).forEach(function(c){C[c]=upd[c]});
+  Object.keys(NEW).forEach(function(c){if(added.indexOf(c)<0)return; /* 排在同一地区的国家后面 */
+    var a=NEW[c].after.filter(function(x){return ORDER.indexOf(x)>=0})[0];ORDER.splice(ORDER.indexOf(a)+1,0,c)});
+  zones.forEach(function(z){if(!TZ[z[0]])TZ[z[0]]=z[1]});
+  EC_SRC=src;EC_CV=D.cv;
+}catch(e){}})();
+if(C.LA&&C.LA.src.indexOf(194)<0)C.LA.src.push(194,195,196); /* 老挝：英、美、当地三方政府来源 */
+
 /* 国家：自动识别 + 首次打开确认。时区识别结果变了（例如出国）会重新确认。 */
 var DET=detect(),manual=null,confirmed=false;
 (function(){var q=/[?&]c=([A-Za-z]{2})/.exec(location.search);
@@ -1658,7 +1728,7 @@ function tel(n){return "tel:"+encodeURIComponent(n)}
 function $(id){return document.getElementById(id)}
 function digits(n){return String(n).split("").join(" ")}
 function phoneIco(){return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>'}
-function srcL(i){return '<a href="'+SRC[i][2]+'" target="_blank" rel="noopener">'+esc(SRC[i][lang==="zh"?0:1])+'</a>'}
+function srcL(i){return '<a href="'+esc(SRC[i][2])+'" target="_blank" rel="noopener">'+esc(SRC[i][lang==="zh"?0:1])+'</a>'}
 function stag(i){var k=SRCK[i]||"other";return ' <span class="stag '+k+'">'+t("sk_"+k)+'</span>'}
 /* v0.10.2：各处“依据”行里，非官方来源后面直接标“其他（非官方）” */
 function srcA(i){return srcL(i)+(SRCK[i]==="other"?stag(i):"")}
@@ -2148,7 +2218,7 @@ function viewMe(){
 
 function aboutHtml(c){
   return '<section class="card about"><div class="kick">'+t("aboutT")+'</div>'+
-    '<div class="vrow"><b>'+esc(VERSION)+'</b><span>'+t("contentVer")+CO()+CONTENT_VER+'</span><span>'+t("verOn")+CO()+esc(verOf(c))+'</span></div>'+
+    '<div class="vrow"><b>'+esc(VERSION)+'</b><span>'+t("contentVer")+CO()+CONTENT_VER+'</span><span>'+t("verOn")+CO()+esc(verOf(c))+'</span>'+(EC_CV?'<span>'+t("dataVer")+CO()+esc(EC_CV)+'</span>':'')+'</div>'+
     '<div class="indep">'+t("indep")+'</div></section>'}
 /* v0.10.2：“信息来源”分两块，避免把国家等级 A/B/C 和每条来源混在一起：
    ① 各国急救号码可信度（A/B/C 只用于这里，逐国列出依据编号）；② 全部来源，每条标类别（官方 / 指南 / 专业机构 / 技术文档 / 其他） */
@@ -2156,14 +2226,14 @@ function srcAllHtml(){
   var off={};SRC_OFF.forEach(function(i){off[i]=1});
   var ks=Object.keys(SRC).map(Number).filter(function(i){return !off[i]}).sort(function(a,b){return a-b});
   var cnt={gov:0,guide:0,pro:0,tech:0,other:0};ks.forEach(function(i){cnt[SRCK[i]||"other"]++});
-  var cs=Object.keys(C),nA=0;cs.forEach(function(c){if(C[c].lvl==="A")nA++});
+  var cs=ORDER,nA=0;cs.forEach(function(c){if(C[c].lvl==="A")nA++});
   var h='<h2 class="secH"><b>'+t("srcAll")+'</b></h2><section class="card"><div class="muted">'+t("srcBoxP")+'</div>'+
     '<details class="sl srcbox"><summary>'+t("srcBoxS").replace("{n}",ks.length).replace("{g}",cnt.gov)+'</summary>'+
     '<div class="kick" style="margin-top:10px">'+t("srcCT")+'</div>'+
     info('<p>'+t("srcCH")+'</p><p>A = '+t("lvlA")+SEP()+'B = '+t("lvlB")+SEP()+'C = '+t("lvlC")+'</p>').replace('details class="ifo"','details class="ifo" style="margin-top:4px;border-top:0"')+
     '<details class="sl"><summary>'+t("srcCN").replace("{n}",cs.length).replace("{a}",nA)+'</summary><ul class="srcs ctl">'+
     cs.map(function(c){var d=C[c];return '<li><span aria-hidden="true">'+d.f+'</span> '+esc(nm(c))+' <span class="badge '+d.lvl+'">'+d.lvl+'</span> '+
-      '<span class="mut">'+t("srcNo")+CO()+d.src.join(SEP())+' · '+t("verified")+CO()+verOf(c)+'</span></li>'}).join("")+'</ul></details>'+
+      '<span class="mut">'+t("srcNo")+CO()+d.src.join(SEP())+' · '+t("verified")+CO()+esc(verOf(c))+'</span></li>'}).join("")+'</ul></details>'+
     '<div class="kick" style="margin-top:18px">'+t("srcLT")+'</div>'+
     '<div class="muted" style="margin-top:6px">'+["gov","guide","pro","tech","other"].map(function(k){return t("sk_"+k)+" "+cnt[k]}).join(SEP())+'</div>'+
     info('<p>'+t("srcLH")+'</p>').replace('details class="ifo"','details class="ifo" style="margin-top:4px;border-top:0"')+
@@ -2688,6 +2758,13 @@ SRC[149]=["日本《身体不适时的指南》（日本医师会监修，大分
 SRC[150]=["韩国京畿道政府网站：外国人安全教育教材（英文版）「구급차를 불러 주세요.」", "Gyeonggi Provincial Government (Korea): safety training book for foreigners (English edition): 구급차를 불러 주세요.", "https://ggsec.gg.go.kr/resources/files/%EC%99%B8%EA%B5%AD%EC%9D%B8%EC%9A%A9%20%EA%B5%90%EC%9E%AC_%EC%98%81%EC%96%B4%ED%8C%90_a15c742f-5f11-4166-92ca-55428ec72cb6.pdf"];
 var SRCK={"1":"gov","2":"gov","3":"gov","4":"gov","5":"other","6":"other","7":"gov","8":"other","9":"gov","10":"gov","11":"other","12":"gov","13":"gov","14":"gov","15":"pro","16":"gov","17":"gov","18":"other","19":"pro","20":"other","21":"other","22":"pro","23":"gov","24":"other","25":"gov","26":"gov","27":"gov","28":"gov","29":"gov","30":"gov","31":"gov","32":"other","33":"gov","34":"gov","35":"gov","36":"gov","37":"other","38":"gov","39":"gov","40":"gov","41":"gov","42":"gov","43":"gov","44":"gov","45":"gov","46":"gov","47":"other","48":"tech","49":"tech","50":"tech","51":"tech","52":"other","53":"other","54":"other","55":"other","56":"other","57":"other","58":"other","59":"other","60":"other","61":"other","62":"other","63":"other","64":"other","65":"other","66":"other","67":"other","68":"other","69":"other","70":"other","71":"gov","72":"gov","73":"gov","74":"gov","75":"gov","76":"gov","77":"gov","78":"gov","79":"gov","80":"gov","81":"gov","82":"gov","83":"gov","84":"gov","85":"gov","86":"other","87":"tech","88":"tech","89":"tech","90":"gov","91":"gov","92":"gov","93":"pro","94":"pro","95":"gov","96":"gov","97":"tech","98":"gov","99":"gov","100":"gov","101":"pro","102":"pro","103":"gov","104":"tech","105":"gov","106":"gov","107":"pro","108":"gov","109":"pro","110":"gov","111":"pro","112":"gov","113":"gov","114":"guide","115":"pro","116":"gov","117":"gov","118":"gov","119":"gov","120":"tech","121":"other","122":"tech","123":"tech","124":"guide","125":"pro","126":"pro","127":"gov","128":"pro","129":"gov","130":"pro","131":"guide","132":"gov","133":"gov","134":"gov","135":"gov","136":"gov","137":"gov","138":"gov","139":"gov","140":"gov","141":"gov","142":"gov","143":"gov","144":"guide","145":"guide","146":"gov","147":"gov","148":"gov","149":"gov","150":"gov"};
 var SRC_OFF=[5, 6, 11, 15, 18, 20, 21, 24, 37, 47, 52, 53, 54, 55];
+SRC[194]=["英国政府：老挝紧急求助（报警 1191、火警 1190、救护车 1195）","GOV.UK: Laos, getting help (police 1191, fire 1190, ambulance 1195)","https://www.gov.uk/foreign-travel-advice/laos/getting-help"];
+SRC[195]=["美国国务院：老挝旅行建议（报警 1191、救护车 1195）","U.S. Department of State: Laos travel advisory (police 1191, ambulance 1195)","https://travel.state.gov/en/international-travel/travel-advisories/laos.html"];
+SRC[196]=["老挝通讯社（官方）：紧急电话（火警 1190、救护车 1195）","Lao News Agency (state): emergency numbers (fire 1190, ambulance 1195)","https://kpl.gov.la/Page/information/Emergency.aspx"];
+SRCK["194"]="gov";SRCK["195"]="gov";SRCK["196"]="gov";
+SRC[192]=["加拿大皇家骑警：联系努纳武特 RCMP（努纳武特没有 911）","RCMP: Contact the Nunavut RCMP (no 911 service in Nunavut)","https://rcmp.ca/en/nunavut/corporate-information/contact-nunavut-rcmp"];
+SRC[193]=["努纳维克警察局：紧急呼叫中心（努纳维克没有 911）","Nunavik Police Service: Emergency Call Centre (no 911 in Nunavik)","https://www.nunavikpolice.ca/en/about/call-centre/"];
+SRCK["192"]="gov";SRCK["193"]="gov";
 var T8={
 nfBtn:["通知家人","Notify family"],
 nfBtnS:["把“需要急救 + 位置”发给紧急联系人（先打急救电话）","Send “need emergency help + location” to your emergency contacts (call the emergency number first)"],
@@ -3976,6 +4053,9 @@ document.addEventListener("click",function(e){var el=e.target.closest&&e.target.
 /* 离线求救页说明：静音键那一段按 v0.14 的做法改写 */
 T.bcTips=[T.bcTips[0].replace("<p>iPhone 静音键打开时，本页已请求“播放”模式发声，但个别 iOS 版本可能仍被静音——请先试听一次。</p>","<p>v0.14 起警报声改用网页的“媒体播放”方式：按苹果浏览器的规则，iPhone 静音键打开时一般也能出声（v0.13.0 在英国测试时，静音下没有声音）。仍请先试听一次。</p>"),
   T.bcTips[1].replace("<p>On iPhone with the silent switch on, this page asks for “playback” audio, but some iOS versions may still mute it — test it once first.</p>","<p>From v0.14 the siren uses the browser's media playback, which on iPhone normally plays even with the silent switch on (in v0.13.0 UK testing it was silent). Please still test it once first.</p>")];
+
+/* v0.15.0：写入数据文件带来的来源条目（必须在上面所有 SRC / SRCK 定义之后、第一次 render() 之前） */
+Object.keys(EC_SRC).forEach(function(i){SRC[i]=EC_SRC[i].s;SRCK[i]=EC_SRC[i].k});
 
 applyFs();
 window.addEventListener("pageshow",function(){if(fsMode==="sys")applyFs()});
