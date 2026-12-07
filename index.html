@@ -1167,9 +1167,29 @@ html.maxtext .steps li,html.maxtext .say li{flex-direction:column;gap:8px}
 /* 最窄的屏（≤ 360 宽，如 Galaxy Fold 外屏）+ 大字号：同样把圆圈放到文字上方，正文不因圆圈变大而变窄 */
 @media (max-width:360px){html.bigtext .steps li,html.bigtext .say li{flex-direction:column;gap:8px}}
 /* G2 呼叫栏旁“Unconfirmed”在英文特大字号时被拆成 “Unconfir / med” → 文字里加软连字符，放不下时断成 “Uncon- / firmed”，放得下时不显示连字符 */
+/* J1（原 v0.14.4 候选）：深色模式下，白色医疗卡（.mc）里的按钮、说明文字和“待签审”提示对比度不足（1.7:1 / 3.75:1）→ 卡内固定用深色文字，待签审提示在深色模式下改用琥珀色 */
+.mc .chip{background:#F3F4F6;color:#111111;border-color:#9CA3AF}
+.mc details.ifo{border-top-color:#E5E7EB}
+.mc details.ifo summary,.mc details.ifo .ifb{color:#4B5563}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pendN{color:#FBBF24;border-color:#F59E0B}}
+:root[data-theme="dark"] .pendN{color:#FBBF24;border-color:#F59E0B}
+/* v0.15.0：I5“平时状态”的“非新发”标签；H5 非急症咨询卡 */
+.oldtag{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;border:1px solid var(--border-strong,#9CA3AF);font-size:calc(13px * var(--fs));font-weight:800;vertical-align:middle}
+.nonem .n{margin-top:8px}
+/* J2：关闭 JavaScript 时的备用号码 */
+.nojs{max-width:640px;margin:16px auto;padding:16px;border:3px solid #B91C1C;border-radius:14px;background:#FFFFFF;color:#111111;font:18px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.nojs a{display:block;margin:10px 0;padding:12px;border-radius:10px;background:#B91C1C;color:#FFFFFF;font-size:22px;font-weight:800;text-decoration:none;text-align:center}
+.nojs p{margin:6px 0}
 </style>
 </head>
 <body>
+<noscript><div class="nojs" lang="zh-CN">
+<p><b>JavaScript 已关闭，急救卡无法显示。紧急情况请直接拨打：</b><br><span lang="en">JavaScript is off, so this page cannot load. In an emergency call:</span></p>
+<a href="tel:999">英国 UK · 999</a>
+<a href="tel:120">中国大陆 Mainland China · 120</a>
+<a href="tel:112">欧盟 EU · 112</a>
+<p style="font-size:15px">其他国家请用当地急救号码。号码来源：NHS（英国）、国家卫健委（中国大陆）、欧盟委员会（112）。<br><span lang="en">Elsewhere, use the local emergency number. Sources: NHS (UK), China National Health Commission, European Commission (112).</span></p>
+</div></noscript>
 <header class="top"><div class="wrap bar">
   <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#047857"/><path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/></svg><span id="brand"></span></div>
   <button class="ibtn" id="thBtn"></button>
@@ -1193,12 +1213,12 @@ var FEEDBACK_GOOGLE = _CFG.google||"";    // Google 表单链接，例如 https:
 var FEEDBACK_TENCENT = _CFG.tencent||"";  // 腾讯问卷链接，例如 https://wj.qq.com/s2/xxxx/xxxx/
 // 可选：Google 表单里"版本/国家/语言"那道简答题的编号（形如 entry.123456789）。填了以后会自动带入，留空也能用。
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.14.3";
+var VERSION = "MVP v0.15.0";
 var VERIFIED_ON = "2026-11-17";   // 全部国家号码的统一核实日期；某国单独复核后，在该国数据里加 v:"YYYY-MM-DD"
 // 固定的正式网址：分享、锁屏图片一律用它，不用当前地址栏（避免分享出 file:// 或预览地址）。分享链接里永远不放任何个人信息。
 var SITE_URL = "https://jackyyhhxjyxn.github.io/emergency-card/";
 // 内容版本：医学内容（CARDS）有任何改动时加 1。C1 = 与 v0.3.3 逐字相同、尚待医师签审的版本。
-var CONTENT_VER = "C2";
+var CONTENT_VER = "C3";
 var STALE_DAYS = 180;              // 号码核实日期超过这么多天，页面会提醒"可能已过时"
 
 /* ===================== 国家数据 COUNTRY DATA =====================
@@ -1247,10 +1267,10 @@ MY:{f:"🇲🇾",zh:"马来西亚",en:"Malaysia",lvl:"A",amb:"999",nums:[["999",
 VN:{f:"🇻🇳",zh:"越南",en:"Vietnam",lvl:"A",v:"2026-11-24",amb:"115",nums:[["113","报警","Police"],["114","火警","Fire"]],
   notes:[["越南为三个独立号码：113 警察、114 消防、115 医疗急救。","Vietnam uses three separate numbers: 113 police, 114 fire, 115 medical emergency."],
          ["112 在越南用于灾害、事故与搜救信息，不是通用急救号码；医疗急救请拨 115。","In Vietnam 112 is for disaster, incident and search-and-rescue reports, not a general emergency number; for medical emergencies call 115."]],src:[140,141]},
-ID:{f:"🇮🇩",zh:"印度尼西亚",en:"Indonesia",lvl:"A",amb:"112",
+ID:{f:"🇮🇩",zh:"印度尼西亚",en:"Indonesia",lvl:"A",v:"2026-12-07",amb:"112",
   nums:[["119","卫生部医疗急救","Medical emergency (Ministry of Health)"],["118","救护车","Ambulance"],["110","报警","Police"],["113","火警","Fire"]],
-  notes:[["112 为法定统一紧急号码，但由各地方政府分别实施，并非所有地区可用；打不通时改拨 119。","112 is the statutory single emergency number but is run by local governments and is not available everywhere; if it fails, call 119."],
-         ["119 为卫生部的医疗急救号码，手机和固话均可拨打，免费。","119 is the Ministry of Health medical emergency number, free from mobiles and landlines."]],src:[39,38]},
+  notes:[["112 是法定统一紧急号码（开通的地区可派救护车），但由各县市自行开通，并非全国可用（官方 2025 年 3 月称只有 141 个县市开通）。打不通、没人接或不确定当地是否开通：马上改拨 119。","112 is the statutory single emergency number (it can send an ambulance where it runs), but each regency or city must set it up, so it does not work everywhere (in March 2025 officials said 141 regencies/cities had it). If it fails, nobody answers, or you are not sure it works locally: call 119 at once."],
+         ["119 为卫生部的医疗急救号码，手机和固话均可拨打，免费；当地没有急救中心时，由卫生部全国指挥中心协助接听。","119 is the Ministry of Health medical emergency number, free from mobiles and landlines; where there is no local centre, the ministry's national command centre helps."]],src:[39,194,38,196]},
 PH:{f:"🇵🇭",zh:"菲律宾",en:"Philippines",lvl:"A",amb:"911",nums:[],
   notes:[["911 为全国统一紧急热线（2025 年 9 月 11 日起全国推行），连接警察、消防、医疗和灾害救援。","911 is the unified national emergency hotline (rolled out nationwide from 11 Sept 2025) for police, fire, medical and disaster response."]],src:[40]},
 IN:{f:"🇮🇳",zh:"印度",en:"India",lvl:"A",v:"2026-11-24",amb:"112",nums:[["108","救护车（多数邦）","Ambulance (most states)"],["100","报警","Police"],["101","火警","Fire"]],
@@ -1372,24 +1392,46 @@ var CARDS=[
  dont:[["不要做腹部冲击（海姆立克法）。","Do not give abdominal thrusts."],
   ["不要盲目用手指去掏嘴。","Do not sweep the mouth blindly with your fingers."]],
  src:[124,128,129,130,131]},
-{id:"heart",i:"💔",zh:"胸痛 · 疑似心梗",en:"Chest pain · Heart attack",szh:"胸口压迫感、出汗、气短",sen:"Chest pressure, sweating, breathless",
+{id:"heart",i:"💔",pend:"pendN15",zh:"胸痛 · 疑似心梗",en:"Chest pain · Heart attack",szh:"胸口压迫感、出汗、气短",sen:"Chest pressure, sweating, breathless",
  when:["胸部压榨样疼痛或不适，可放射到手臂、颈部、下颌、背部或上腹，伴出汗、恶心、气短。持续超过 15 分钟要高度警惕。",
        "Crushing chest pain or discomfort that may spread to the arm, neck, jaw, back or stomach, with sweating, nausea or breathlessness. Pain lasting over 15 minutes is a warning sign."],
+ when2:["不典型（待签审）：老人、糖尿病患者和女性可能几乎不胸痛，只有气短、恶心、上腹痛、肩背痛或下颌痛、突然特别乏力——同样按心梗处理，拨打 {N}。",
+        "Less typical (pending review): older people, people with diabetes and women may have little or no chest pain — only breathlessness, nausea, stomach, shoulder, back or jaw pain, or sudden unusual tiredness. Treat it the same way: call {N}."],
  steps:[["立刻拨打 {N}，说明“怀疑心脏病发作”。","Call {N} now and say you suspect a heart attack."],
   ["让患者坐下休息，头肩有支撑，膝盖弯曲，松开紧身衣物。","Sit them down, head and shoulders supported, knees bent; loosen tight clothing."],
   ["如果手边有阿司匹林，且患者不过敏、年满 16 岁：慢慢嚼服 1 片 300 毫克。","If aspirin is available, they are not allergic and are 16 or over: slowly chew one 300 mg tablet."],
   ["患者自带的心绞痛药物（如硝酸甘油），可协助其按医嘱使用。","If they carry their own angina medicine (e.g. GTN), help them take it as prescribed."],
   ["守在旁边观察。若失去反应且没有正常呼吸：立即心肺复苏。","Stay and watch. If they become unresponsive and stop breathing normally: start CPR."]],
- dont:[["不要自己开车去医院。","Do not drive yourself to hospital."],["对阿司匹林过敏者、16 岁以下不要给阿司匹林。","No aspirin if allergic or under 16."]],src:[146,147,12,19]},
-{id:"stroke",i:"🧠",zh:"中风（脑卒中）",en:"Stroke",szh:"脸歪、手臂无力、说话不清",sen:"Face droop, arm weakness, slurred speech",
+ dont:[["不要自己开车去医院。","Do not drive yourself to hospital."],["对阿司匹林过敏者、16 岁以下不要给阿司匹林。","No aspirin if allergic or under 16."]],src:[146,147,12,19,207,209,210]},
+{id:"stroke",i:"🧠",pend:"pendN15",tm:1,zh:"中风（脑卒中）",en:"Stroke",szh:"脸歪、手臂无力、说话不清",sen:"Face droop, arm weakness, slurred speech",
  when:["FAST 快速识别：任何一项异常都要立即呼救。","Use FAST: any single sign means call now."],
  steps:[["F 脸：让他微笑，是否一侧下垂？","F — Face: ask them to smile. Has one side dropped?"],
   ["A 手臂：双臂平举，是否一侧抬不起或下落？","A — Arms: can they raise both arms and keep them there?"],
   ["S 言语：说话是否含糊、答非所问？","S — Speech: is it slurred or confused?"],
-  ["T 时间：立刻拨打 {N}，说明“怀疑中风”，并记下症状开始的时间。","T — Time: call {N} now, say you suspect a stroke, and note when symptoms began."],
+  ["T 时间：立刻拨打 {N}，说明“怀疑中风”。记下症状开始的时间；不确定就记最后一次看到他正常的时间。","T — Time: call {N} now and say you suspect a stroke. Note when symptoms began; if you are not sure, note when they were last seen well."],
   ["让患者保持舒适、有支撑，安抚并持续观察反应。","Keep them comfortable and supported, reassure them, keep checking their response."]],
  dont:[["不要给任何吃的、喝的或药物——可能吞咽困难。","Give nothing to eat or drink — they may not be able to swallow."],
-  ["症状自行缓解也必须就医（可能是短暂性脑缺血发作）。","Even if symptoms pass, it is still an emergency (possible TIA)."]],src:[12,19]},
+  ["症状自行缓解也必须就医（可能是短暂性脑缺血发作）。","Even if symptoms pass, it is still an emergency (possible TIA)."],
+  ["不要自己开车，也不要让别人开车送去医院——等救护车。","Do not drive yourself or have someone else drive them to hospital — wait for the ambulance."]],src:[12,19,218,219],
+ vars:{
+  CN:{when:["“中风120”快速识别（国家卫健委宣传口诀）：任何一项突然出现，都要立刻拨打 {N}。","“Stroke 1-2-0” (China's national campaign): if any one sign appears suddenly, call {N} now."],
+   steps:[["1 看 1 张脸：让他笑一笑，脸是否左右不对称、嘴角歪斜？","1 — Look at the face: ask them to smile. Is it uneven, with one corner of the mouth drooping?"],
+    ["2 查 2 只手臂：两只手臂同时平举，是否一侧无力、抬不起或往下掉？","2 — Check both arms: ask them to lift both together. Is one weak, unable to lift, or drifting down?"],
+    ["0 聆（零）听说话：是否口齿不清、说不出话或听不懂？","0 — Listen to their speech: is it slurred, are they unable to speak, or not understanding?"],
+    ["立刻拨打 {N}，说清“疑似中风”、地址和发病时间。记下症状开始的时间；不确定就记最后一次看到他正常的时间。","Call {N} now: say “suspected stroke”, give the address and when it started. Note when symptoms began; if you are not sure, note when they were last seen well."],
+    ["让他平躺、头偏向一侧、解开衣领，防止呕吐物呛入；让他保持安静，不要走动。","Lay them flat with the head turned to one side and the collar loosened, so vomit cannot be breathed in; keep them still and quiet."]],
+   dont:[["不要喂水、喂食、喂药（包括阿司匹林和降压药）。","Give nothing to eat or drink and no medicines (including aspirin or blood-pressure tablets)."],
+    ["不要自己开车，也不要让家人开车送医——等救护车。","Do not drive or have family drive them to hospital — wait for the ambulance."],
+    ["症状自行缓解也必须就医（可能是短暂性脑缺血发作）。","Even if symptoms pass, it is still an emergency (possible TIA)."]],
+   src:[202,203,204,219,12]},
+  US:{when:["BE-FAST 快速识别（美国卒中协会、美国疾控中心）：任何一项突然出现，都要立即拨打 {N}，即使症状又消失了。","Use BE-FAST (American Stroke Association, US CDC): if any one sign appears suddenly, call {N} now — even if it goes away."],
+   steps:[["B 平衡：是否突然站不稳、走路困难或头晕？","B — Balance: sudden loss of balance, trouble walking or dizziness?"],
+    ["E 眼睛：是否突然看不清、看东西重影或一只眼看不见？","E — Eyes: sudden blurred or double vision, or loss of sight in one eye?"],
+    ["F 脸：让他微笑，是否一侧下垂？","F — Face: ask them to smile. Does one side droop?"],
+    ["A 手臂：双臂平举，是否一侧无力或下落？","A — Arms: raise both arms. Is one weak or drifting down?"],
+    ["S 言语：说话是否含糊、说不出或听不懂？","S — Speech: slurred, unable to speak, or hard to understand?"],
+    ["T 时间：立刻拨打 {N}，说明“怀疑中风”。记下症状开始的时间；不确定就记最后一次看到他正常的时间。","T — Time: call {N} now and say you suspect a stroke. Note when symptoms began; if you are not sure, note when they were last seen well."]],
+   src:[205,206,218,219]}}},
 {id:"bleed",i:"🩸",zh:"严重出血",en:"Severe bleeding",szh:"血流不止或喷射",sen:"Bleeding that will not stop",
  when:["出血量大、喷射状，或按压后仍止不住。","Heavy or spurting bleeding, or bleeding not controlled by pressure."],
  steps:[["有条件先戴手套。用干净的布或敷料（没有就用手）直接压在伤口上，用力、持续按压。","Wear gloves if you can. Press firmly and continuously, directly on the wound, with a clean cloth or dressing (or your hands)."],
@@ -1449,7 +1491,18 @@ var CARDS=[
   ["头略后仰，保持气道通畅；有呕吐物让其自然流出并擦去。","Tilt the head back slightly to keep the airway open; let any vomit drain and wipe it away."],
   ["守在旁边，持续观察呼吸。","Stay and keep checking their breathing."],
   ["呼吸停止或不正常：立刻平躺，开始心肺复苏。","If breathing stops or becomes abnormal: roll onto the back and start CPR."]],
- dont:[["不要喂水喂药。","Give nothing by mouth."],["不要独自留下患者。","Do not leave them alone."]],src:[27]}
+ dont:[["不要喂水喂药。","Give nothing by mouth."],["不要独自留下患者。","Do not leave them alone."]],src:[27]},
+{id:"quiet",i:"👀",pend:"pendN15",zh:"容易被忽略的急症：老人 · 幼儿 · 孕妇",en:"Easy-to-miss emergencies: older people, young children, pregnancy",
+ szh:"不喊痛、不发烧也可能很危险",sen:"No pain or fever can still be serious",
+ when:["这些人病得很重时，可能没有明显的疼痛或发烧，只是“和平时不一样”。出现下面任何一条，拨打 {N} 或马上去急诊。","When seriously ill, these groups may show little pain or fever — just “not their usual self”. If any sign below appears, call {N} or go to an emergency department now."],
+ steps:[["老人：突然糊涂、说话含糊或答非所问，突然特别嗜睡、叫不醒，像变了一个人。老人病重时常常不发烧。","Older person: suddenly confused, slurred or not making sense, unusually sleepy or hard to wake — “not themselves”. Older people often have no fever even when very ill."],
+  ["5 岁以下孩子：呼吸很快或很费力（有呼噜声、肋骨下面往里凹）；嘴唇、舌头或皮肤发青、发灰、苍白或花斑；哭声微弱、尖细或哭个不停；叫不醒、比平时嗜睡很多或不吃奶。","Child under 5: breathing very fast or with effort (grunting, tummy sucking in under the ribs); blue, grey, pale or blotchy lips, tongue or skin; a weak, high-pitched or non-stop cry; hard to wake, much sleepier than usual, or not feeding."],
+  ["孕妇出血：阴道大量出血（不到 1 小时就湿透一片卫生巾），或出血并伴心跳很快、呼吸困难、头晕、晕倒。","Pregnant, bleeding: heavy vaginal bleeding (soaking a pad in under an hour), or bleeding with a racing heart, breathing problems, dizziness or fainting."],
+  ["孕妇其他危险信号：气短并伴胸痛、头晕或晕倒、心跳异常或一侧腿肿；突然最剧烈的头痛、抽搐、说不了话、糊涂或叫不醒。","Pregnant, other danger signs: breathless with chest pain, dizziness or fainting, an abnormal heartbeat or one swollen leg; sudden worst-ever headache, a seizure, unable to speak, confused or hard to wake."],
+  ["孕妇有阴道出血，并伴剧烈腹痛（痛得没法做别的事）、肩膀痛、头晕或晕倒：拨打 {N}。","Pregnant with vaginal bleeding plus severe tummy pain (too bad to do anything else), shoulder pain, dizziness or fainting: call {N}."],
+  ["拿不准：相信你的直觉。你觉得“很不对劲”，就按急症处理。","Not sure? Trust your instincts. If you feel something is seriously wrong, treat it as an emergency."]],
+ dont:[["不要因为没有发烧、没有喊痛，就在家再等等看。","Do not wait and see at home just because there is no fever or no complaint of pain."]],
+ src:[211,212,213,214]}
 ];
 
 /* 来源 SOURCES：[中文标题, English title, 网址]。编号只追加不删改。52 起为当地语言求助句来源（v0.4.1） */
@@ -2137,7 +2190,8 @@ function viewSos(c){var d=C[c],h="";
   h+='</section>';
   h+=hospHtml(c);
   h+=silentCard(c);
-  h+='<h2 class="secH"><b>'+t("say")+'</b></h2><section class="card crit"><ol class="say">'+["s1","s2","s3","s4","s5"].map(function(k){return '<li>'+t(k)+'</li>'}).join("")+'</ol>'+
+  h+=nonEmHtml(c);
+  h+='<h2 class="secH"><b>'+t("say")+'</b></h2><section class="card crit">'+sayListHtml()+
      '<div id="locOut" aria-live="polite"></div><button class="btn ghost" id="locBtn">'+I("pin")+t("locBtn")+'</button></section>';
   return h}
 
@@ -2275,8 +2329,12 @@ function closeSheet(){
 }
 
 /* 急救卡：执行模式（一屏一步）与全部步骤 */
+/* v0.15.0 I4：同一张卡按国家切换内容（中国“中风120”、美国 / 加拿大 BE-FAST，其余 FAST）。合并结果缓存，保证同一国家同一对象 */
+var CVC={};
+function CV(k){if(!k||!k.vars)return k;var c=cc(),v=k.vars[c];if(!v)return k;var key=k.id+"|"+c;
+  if(!CVC[key]){var o={},p;for(p in k)o[p]=k[p];for(p in v)o[p]=v[p];CVC[key]=o}return CVC[key]}
 function openCard(id){
-  var k=CARDS.filter(function(x){return x.id===id})[0];if(!k){closeSheet();return}
+  var k=CV(CARDS.filter(function(x){return x.id===id})[0]);if(!k){closeSheet();return}
   if(!cur||cur.k!==k){
     if(cardKeep&&cardKeep.k===k)cur=cardKeep;
     else{var v=load("ec_voice");
@@ -2293,10 +2351,10 @@ function renderCard(keep){
   function fill(s){return esc(s).replace(/\{N\}/g,'<b>'+esc(N)+'</b>')}
   var dont='<ul>'+k.dont.map(function(s){return '<li>'+esc(L(s))+'</li>'}).join("")+'</ul>';
   var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button><span class="sp"></span>'+
-    (/^(stroke|seiz|cpr|icpr)$/.test(k.id)?'<button class="chip" id="tmGo">'+I("clock","s")+t("tmShort")+'</button>':'')+
+    (/^(stroke|seiz|cpr|icpr)$/.test(k.id)?'<button class="chip" id="'+(k.tm?"tmGoC":"tmGo")+'">'+I("clock","s")+t("tmShort")+'</button>':'')+
     '<button class="chip" id="voiceBtn" aria-pressed="'+(cur.voice?"true":"false")+'" aria-label="'+esc(cur.voice?t("voiceOnA"):t("voiceOffA"))+'">'+I(cur.voice?"vol":"mute")+'</button>'+
     '</div>'+
-    '<div class="ttl">'+sign(k.id,k.top?"red":"")+'<h1 id="sheetT" tabindex="-1">'+esc(k[lang])+'</h1></div>'+(k.pend?'<div class="pendN" role="note">'+t("pendN")+'</div>':'')+
+    '<div class="ttl">'+sign(k.id,k.top?"red":"")+'<h1 id="sheetT" tabindex="-1">'+esc(k[lang])+'</h1></div>'+(k.pend?'<div class="pendN" role="note">'+t(typeof k.pend==="string"?k.pend:"pendN")+'</div>':'')+
     '<button class="seg wide" id="modeBtn" aria-label="'+esc(step?t("modeList"):t("modeStep"))+'"><span'+(step?' class="on"':'')+' aria-hidden="true">'+t("modeStep")+'</span><span'+(step?'':' class="on"')+' aria-hidden="true">'+t("modeList")+'</span></button>';
   if(k.metro)h+='<div class="metro"><div class="dot" id="dot" aria-hidden="true">'+I("cpr")+'</div><div class="ml">'+t("beatLbl")+'<span class="ctime" role="timer" aria-label="'+esc(t("ctA"))+'">'+t("ctL")+' <b id="ctime">'+ctStr()+'</b></span></div><button class="chip" id="sndBtn">'+sndLabel()+'</button></div>';
   h+='<div class="status" id="awk"'+(wl?'':' hidden')+'>'+I("sun","s")+t("awake")+'</div><details class="when" id="noawk" style="margin-top:8px;padding:6px 12px"'+(wlFail?'':' hidden')+'><summary style="min-height:36px;display:flex;align-items:center;gap:6px;cursor:pointer">'+I("alert","s")+t("noAwakeS")+'</summary><div style="padding-bottom:6px">'+t("noAwake")+'</div></details>';
@@ -2307,7 +2365,8 @@ function renderCard(keep){
     if(i<n){
       h+='<div class="stepcard'+swCls()+'"><div aria-live="polite" aria-atomic="true"><div class="stepK"><span class="sn" aria-hidden="true">'+(i+1)+'</span>'+t("stepOf").replace("{a}",i+1).replace("{b}",n)+'<span class="swh" aria-hidden="true">'+t("swipeH")+'</span></div>'+
          '<p class="stepTxt">'+fill(L(k.steps[i]))+'</p></div>'+fig(k.id,i)+'</div>'+
-         (i===0?'<div class="when" style="margin-top:16px">'+esc(L(k.when))+'</div>':'')+
+         (k.tm&&/\{N\}/.test(L(k.steps[i]))?'<button class="btn ghost" id="tmGo">'+I("clock")+t("tmStrokeBtn")+'</button>':'')+
+         (i===0?'<div class="when" style="margin-top:16px">'+fill(L(k.when))+'</div>'+(k.when2?'<div class="when" style="margin-top:8px">'+fill(L(k.when2))+'</div>':''):'')+
          '<details class="dd"><summary>'+I("xc")+t("dontT")+PL(k.dont.length)+I("chevR","s chev")+'</summary>'+dont+'</details>';
     }else{
       h+='<div class="dont'+swCls()+'" aria-live="polite"><b>'+I("xc")+t("dontT")+'</b>'+dont+'</div>'+
@@ -2315,7 +2374,8 @@ function renderCard(keep){
          '<div class="src">'+srcFold(k.src)+'</div>';
     }
   }else{
-    h+='<div class="when" style="margin-top:12px">'+esc(L(k.when))+'</div>'+
+    h+='<div class="when" style="margin-top:12px">'+fill(L(k.when))+'</div>'+(k.when2?'<div class="when" style="margin-top:8px">'+fill(L(k.when2))+'</div>':'')+
+      (k.tm?'<button class="btn ghost" id="tmGo">'+I("clock")+t("tmStrokeBtn")+'</button>':'')+
       '<ol class="steps">'+k.steps.map(function(s,j){return '<li><span>'+fill(L(s))+fig(k.id,j)+'</span></li>'}).join("")+'</ol>'+
       '<div class="dont"><b>'+I("xc")+t("dontT")+'</b>'+dont+'</div>'+
       (k.extra?'<div class="extra">'+esc(L(k.extra))+'</div>':'')+
@@ -2832,7 +2892,7 @@ hl4:["他（她）有呼吸吗？","Are they breathing?"],
 hl5:["你的电话号码（断线时对方能打回来）","Your phone number (so they can call back if cut off)"],
 hlAfterT:["挂断以后","After the call"],
 hlA1:["保持电话畅通，接线员可能会打回来。","Keep your phone free — they may call you back."],
-hlA2:["条件允许时，派人到门口、路口或显眼的地标接应救护车。","If you can, send someone to the door, a junction or a clear landmark to meet the ambulance."],
+hlA2:["条件允许时，派人到门口、车能开进来的路口或显眼的地标接应救护车。","If you can, send someone to the door, the road entrance vehicles use, or a clear landmark to meet the ambulance."],
 hlA3:["病人情况变化，或你换了位置：再打一次。","If their condition or your location changes, call again."],
 hlLoc:["你的位置（备用）","Your location (backup)"],
 hlAml:["在英国、欧洲多国和澳大利亚等地，很多手机拨打急救电话时会自动把位置发给急救中心（AML）。下面的坐标只作备用，需要时念给接线员听。","In the UK, much of Europe, Australia and elsewhere, many phones send their location automatically when you call (AML). The coordinates below are only a backup to read out if asked."],
@@ -2881,7 +2941,7 @@ pfK:["档案","Profiles"],pfMe:["本人","Me"],pfAdd:["添加家人","Add family
 pfHint:["可以给父母、孩子各存一份，只存在本手机。需要时切换到那份，打开给医生看。最多 6 份。","Keep a profile for each parent or child, on this phone only. Switch to it and show the doctor when needed. Up to 6."],
 pfName:["档案名称（例如：妈妈、孩子）","Profile name (e.g. Mum, child)"],
 pfDel:["删除这份档案","Delete this profile"],pfDelArm:["再点一次，确认删除","Tap again to confirm"],
-fBase:["平时的状态","Usual state"],fBaseP:["例如：能自己走路、说话清楚","e.g. walks unaided, speaks clearly"],
+fBase:["平时的状态","Usual state"],fBaseP:["例如：以前中风过，右手本来就没力；能自己走路","e.g. old stroke, right hand already weak; walks unaided"],
 fMedLoc:["药放在哪里","Where the medicines are kept"],fMedLocP:["例如：厨房左边抽屉里的蓝色药盒","e.g. blue box in the left kitchen drawer"],
 fIns:["境外医疗保险（保险公司、保单号）","Travel medical insurance (insurer, policy no.)"],fInsP:["保险公司名称和保单号","Insurer name and policy number"],
 fInsTel:["保险公司 24 小时救援热线","Insurer 24-hour assistance line"],fInsTelP:["保险卡或保单上的救援电话","The assistance number on your card or policy"],
@@ -2899,6 +2959,54 @@ midShare:["iPhone 的“紧急呼叫时共享”（Share During Emergency Call�
 clrS:["删除本机保存的全部档案（含家人）、发病时间记录、国家选择、语言和显示设置。","Deletes all profiles (including family), time records, country choice, language and display settings saved on this phone."]
 };
 for(var _k6 in T6)T[_k6]=T6[_k6];
+/* ===================== v0.15.0 新增（H、I、J）。医学措辞一律“待签审”（任务集 C1） ===================== */
+var T7={
+pendN15:["待签审：本卡在 v0.15.0 有新增或改动的措辞，尚未经医师审核；接线员的指示优先。","Pending review: wording added or changed in v0.15.0 has not yet been checked by a physician. The call handler's instructions come first."],
+tmStrokeBtn:["记录发病时间 / 最后一次看到他正常","Record when it started / last seen well"],
+sy1:["在哪里：详细地址（小区、楼栋、门牌），或附近的地标、路口；说清救护车从哪个门、哪条路进来","Where: the exact address (building, entrance, flat number) or a nearby landmark or junction — and which gate or road the ambulance should use"],
+sy2:["发生了什么：主要症状或原因","What happened: the main symptom or reason"],
+sy3:["什么时候开始的；不确定就说最后一次看到他正常是什么时候","When it started — if you are not sure, when they were last seen well"],
+sy4:["病人大约几岁、男还是女，有什么重要的病","Roughly how old they are, male or female, and any major illness"],
+sy5:["他清醒吗？有正常呼吸吗？","Are they awake? Are they breathing normally?"],
+sy6:["你的电话号码（断线时对方能打回来）","Your phone number (so they can call back if cut off)"],
+sy7:["不要先挂电话：照接线员说的做，等对方让你挂再挂","Don't hang up first: follow the call handler and stay on the line until they tell you to hang up"],
+sayRd:["朗读","Read aloud"],
+sayPend:["第 1、3、4、7 条是 v0.15.0 新增或改写的措辞，尚未经医师审核。","Items 1, 3, 4 and 7 were added or reworded in v0.15.0 and have not yet been checked by a physician."],
+neT:["不确定是不是急症？","Not sure it's an emergency?"],
+neLife:["觉得可能危及生命：直接拨打 {N}，不要先打咨询电话。","If it could be life-threatening, call {N} straight away — don't call an advice line first."],
+neAsk:["不确定时，可以打下面的免费健康咨询电话，由护士或医生判断该怎么办：","If you're unsure, you can call this free health advice line; a nurse or doctor will help you decide what to do:"],
+neGB:["NHS 111：拿不准要不要打 999 时，可以先问 111","NHS 111: if you are not sure whether to call 999, ask 111"],
+neJP:["#7119 急救咨询（部分地区）","#7119 medical advice line (some areas)"],
+neAU:["healthdirect 健康热线（政府资助，24 小时，护士接听）","healthdirect helpline (government-funded, 24/7, nurses)"],
+neNZ:["Healthline 健康热线（免费，24 小时）","Healthline (free, 24/7)"],
+neDE:["116117 医生值班服务（诊所关门、不危及生命时）","116117 on-call doctors (when practices are closed and it isn't life-threatening)"],
+baseH:["写平时就有的情况（如以前中风过、右手本来就无力），急救人员才能分清哪些是新出现的。","Write what is normal for this person (e.g. an old stroke, a hand that was already weak) so responders can tell what is new."],
+baseTagT:["非新发","Not new"],
+baseAtT:["填写于 {d}","Written {d}"],
+baseOld:["这一栏已超过 12 个月没有更新，请确认是否仍然准确。","Not updated for over 12 months — please check it is still right."],
+rkOrdN:["排列顺序（抗凝药 → 植入装置 → 胰岛素 → 癫痫 → 怀孕）是 v0.15.0 新改的，尚未经医师审核。","This order (blood thinners → implanted device → insulin → epilepsy → pregnancy) is new in v0.15.0 and not yet checked by a physician."]
+};
+for(var _k7 in T7)T[_k7]=T7[_k7];
+var SAYK=["sy1","sy2","sy3","sy4","sy5","sy6","sy7"];
+function sayListHtml(){return '<div style="display:flex;justify-content:flex-end"><button class="chip" id="sayRead">'+I("vol","s")+t("sayRd")+'</button></div>'+
+  '<ol class="say">'+SAYK.map(function(k){return '<li>'+t(k)+'</li>'}).join("")+'</ol>'+
+  '<div class="mcs"><span class="pend">'+t("pendT")+'</span> '+t("sayPend")+'</div>'+
+  '<div class="src">'+srcFold([105,106,197,200,202,219,198,199,201])+'</div>'}
+/* H5：不是急症但拿不准 —— 只列有官方来源的国家；不列任何“可以不打”的症状 */
+var NONEM={GB:["111","neGB",[220,13]],JP:["#7119","neJP",[3,4]],AU:["1800 022 222","neAU",[195]],NZ:["0800 611 116","neNZ",[216]],DE:["116117","neDE",[217,215]]};
+function nonEmHtml(c){var x=NONEM[c];if(!x)return "";var N=C[c].amb,num=x[0];
+  var a=noTel(num)?'<div class="n nolink"><span>'+esc(t(x[1]))+'</span><b>'+esc(num)+'</b><span class="nh">'+t("manualDial")+'</span></div>':
+    '<a class="n" href="'+tel(num.replace(/\s/g,""))+'" aria-label="'+esc(t(x[1])+SEP()+digits(num.replace(/\s/g,"")))+'"><span aria-hidden="true">'+esc(t(x[1]))+'</span><b aria-hidden="true">'+esc(num)+'</b></a>';
+  return '<h2 class="secH"><b>'+t("neT")+'</b></h2><section class="card nonem"><p style="margin:0;font-weight:800">'+esc(t("neLife").replace("{N}",N))+'</p><p style="margin:8px 0 0">'+t("neAsk")+'</p><div class="nums">'+a+'</div>'+
+    '<div class="src">'+srcFold(x[2])+t("verOn")+CO()+"2026-12-07"+'</div></section>'}
+/* I3：高危项排列 —— 抗凝 → 植入装置 → 胰岛素 → 癫痫 → 怀孕，其余在后（待签审） */
+var RK_ORD=["ana","drug","latex","anticoag","pm","insulin","epi","preg","steroid","dm","g6pd"];
+function rkSort(rk){return rk.slice().sort(function(a,b){return RK_ORD.indexOf(a.k)-RK_ORD.indexOf(b.k)})}
+/* I5：平时状态 —— “非新发”标签、填写日期、12 个月提醒 */
+function baseTag(){return ' <span class="oldtag">'+t("baseTagT")+' · '+(lang==="zh"?T.baseTagT[1]:T.baseTagT[0])+'</span>'}
+function baseMeta(d){if(!d||typeof d.baseAt!=="number"||!isFinite(d.baseAt))return "";var x=new Date(d.baseAt),s=x.getFullYear()+"-"+p2(x.getMonth()+1)+"-"+p2(x.getDate());
+  return '<div class="muted">'+esc(t("baseAtT").replace("{d}",s))+'</div>'+(Date.now()-d.baseAt>365*86400000?'<div class="note" role="note">'+I("alert")+'<div>'+t("baseOld")+'</div></div>':'')}
+
 
 ICO.clock='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>';
 ICO.print='<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>';
@@ -2982,7 +3090,7 @@ function renderId(editing){
        '<div class="kick" style="margin-top:18px" id="rkLbl">'+t("rkT")+'</div><div class="muted">'+t("rkS")+'</div>'+
        '<div class="rkgrid" role="group" aria-labelledby="rkLbl">'+RISK.map(function(x){var on=(d.risk||[]).indexOf(x.k)>=0;return '<button class="rkc" data-rk="'+x.k+'" aria-pressed="'+on+'">'+esc(lang==="zh"?x.zh:x.en)+'</button>'}).join("")+'</div>'+
        inp("allergy","fAll")+inp("cond","fCond")+inp("med","fMed")+inp("ice","fIce","fIceP")+'<div class="muted">'+t("fIceH")+'</div>'+
-       inp("base","fBase","fBaseP")+inp("medloc","fMedLoc","fMedLocP")+inp("acp","fAcp","fAcpP")+'<div class="muted">'+t("acpNote")+' '+srcLine([114,115,116])+'</div>'+
+       inp("base","fBase","fBaseP")+'<div class="muted"><span class="pend">'+t("pendT")+'</span> '+t("baseH")+' '+srcLine([219,212])+'</div>'+inp("medloc","fMedLoc","fMedLocP")+inp("acp","fAcp","fAcpP")+'<div class="muted">'+t("acpNote")+' '+srcLine([114,115,116])+'</div>'+
        inp("due","fDue","","date")+
        inp("ins","fIns","fInsP")+inp("insTel","fInsTel","fInsTelP","tel")+
        '<div class="muted" style="margin-top:6px">'+t("insPriv")+'</div>'+
@@ -2999,10 +3107,11 @@ function renderId(editing){
   if(!has){box.innerHTML=h+'<button class="btn" id="idEdit" style="margin:0 0 12px">'+t("edit")+'</button>'+pfBar(P);return}
   if(prHintOnce){prHintOnce=false;h='<div class="note prhint" role="status">'+I("print")+'<div>'+t("prHint")+'<button class="btn" id="prGo">'+I("print")+t("prHintGo")+'</button></div></div>'+h.replace(' id="prGo"',' id="prGo2"')}
   h+=pregNote(d);
-  if(rk.length)h+='<section class="card crit"><div class="kick red">'+I("alert","s")+bi("rkK")+'</div><ul class="rkl">'+rk.map(function(x){return rkLi(x,lang==="zh"?"zhs":"",d)}).join("")+'</ul>'+rkNotes(rk)+'</section>';
-  h+='<section class="card crit"><div class="kick red">'+I("alert","s")+bi("fAll")+'</div>'+fval(d.allergy)+'</section>';
+  var rkA=rkSort(rk).filter(function(x){return x.p===1}),rkB=rkSort(rk).filter(function(x){return x.p!==1});
+  h+='<section class="card crit"><div class="kick red">'+I("alert","s")+bi("fAll")+'</div>'+(rkA.length?'<ul class="rkl">'+rkA.map(function(x){return rkLi(x,lang==="zh"?"zhs":"",d)}).join("")+'</ul>':'')+fval(d.allergy)+'</section>';
+  if(rkB.length)h+='<section class="card crit"><div class="kick red">'+I("alert","s")+bi("rkK")+'</div><ul class="rkl">'+rkB.map(function(x){return rkLi(x,lang==="zh"?"zhs":"",d)}).join("")+'</ul>'+rkNotes(rkB)+'<div class="mcs"><span class="pend">'+t("pendT")+'</span> '+t("rkOrdN")+'</div></section>';
   h+='<section class="card"><div class="frow"><div class="kick">'+bi("fCond")+'</div>'+fval(d.cond)+'</div><div class="frow"><div class="kick">'+bi("fMed")+'</div>'+fval(d.med)+'</div>'+
-     (d.base?'<div class="frow"><div class="kick">'+bi("fBase")+'</div>'+fval(d.base)+'</div>':'')+(d.medloc?'<div class="frow"><div class="kick">'+bi("fMedLoc")+'</div>'+fval(d.medloc)+'</div>':'')+
+     (d.base?'<div class="frow"><div class="kick">'+bi("fBase")+baseTag()+'</div>'+fval(d.base)+baseMeta(d)+'</div>':'')+(d.medloc?'<div class="frow"><div class="kick">'+bi("fMedLoc")+'</div>'+fval(d.medloc)+'</div>':'')+
      (d.acp?'<div class="frow"><div class="kick">'+bi("fAcp")+'</div>'+fval(d.acp)+'</div>':'')+'</section>';
   var ph=phoneIn(d.ice);
   h+='<section class="card"><div class="kick">'+bi("fIce")+'</div>'+fval(d.ice)+
@@ -3036,10 +3145,11 @@ function openHand(){
   var byP=function(p){return rk.filter(function(x){return x.p===p}).map(function(x){return rkLi(x,lk,d)})};
   var n=0,s="";
   s+=sec(bi("fAll"),byP(1),d.allergy,1,"",1);
-  s+=sec(bi("fMed"),byP(2),d.med,0,rkHas(rk,"steroid")?'<div class="mcs">'+t("rkSt")+'</div>':'',1);
-  s+=sec(bi("fCond"),byP(3),d.cond);
-  s+=sec(bi("hoDev"),byP(4),"",0,rkHas(rk,"pm")?'<div class="mcs">'+t("rkPm")+'</div>':'');
-  s+=sec(bi("fBase"),[],d.base);
+  var rkB=rkSort(rk).filter(function(x){return x.p!==1});
+  if(rkB.length)s+=sec(bi("rkK"),rkB.map(function(x){return rkLi(x,lk,d)}),"",1,(rkHas(rk,"pm")?'<div class="mcs">'+t("rkPm")+'</div>':'')+(rkHas(rk,"steroid")?'<div class="mcs">'+t("rkSt")+'</div>':''));
+  s+=sec(bi("fMed"),[],d.med,0,"",1);
+  s+=sec(bi("fCond"),[],d.cond);
+  s+=sec(bi("fBase")+baseTag(),[],d.base,0,d.base?baseMeta(d):"");
   s+='<section class="card ho"><div class="kick"><span class="hon">'+(++n)+'</span>'+bi("fMedLoc")+'</div><p style="margin:6px 0 0;font-weight:700">'+esc(d.medloc?t("hoBring").replace("{x}",d.medloc):t("hoBringN"))+'</p></section>';
   if(d.acp)s+='<section class="card ho"><div class="kick"><span class="hon">'+(++n)+'</span>'+bi("fAcp")+'</div><p style="margin:6px 0 0;font-weight:700">'+esc(t("acpHo").replace("{x}",d.acp))+'</p></section>';
   var tk=TM.filter(function(x){return o[x[0]]});
@@ -3094,12 +3204,11 @@ function openHelper(){
     '<h1 id="sheetT" tabindex="-1" class="pickh" style="color:var(--crimson)">'+t("hlT")+'</h1>'+
     '<p class="hlc">'+I("phone")+' '+esc(t("hlCall").replace("{N}",N))+'</p>'+
     (c==="XX"?'<div class="note" role="note">'+I("alert")+'<div>'+esc(t("xxNote").replace("{z}",tzLabel()))+'</div></div>':'')+
-    '<h2 class="secH"><b>'+t("hlSayT")+'</b></h2><section class="card crit"><ol class="say">'+["hl1","hl2","hl3","hl4","hl5"].map(function(k){return '<li>'+t(k)+'</li>'}).join("")+'</ol>'+
-    '<div class="src">'+srcFold([105,106])+'</div></section>'+
+    '<h2 class="secH"><b>'+t("hlSayT")+'</b></h2><section class="card crit">'+sayListHtml()+'</section>'+
     '<h2 class="secH"><b>'+t("hlLoc")+'</b></h2><section class="card"><div id="hlocOut" aria-live="polite"></div>'+
     '<button class="btn ghost" id="hlocBtn">'+I("pin")+t("locBtn")+'</button>'+info('<p>'+t("hlAml")+'</p><div class="src">'+t("srcT")+CO()+srcLine([108,109])+'</div>')+'</section>'+
     '<h2 class="secH"><b>'+t("hlAfterT")+'</b></h2><section class="card"><ul class="notes" style="margin-top:0">'+["hlA1","hlA2","hlA3"].map(function(k){return '<li>'+t(k)+'</li>'}).join("")+'</ul>'+
-    '<div class="src">'+srcFold([106,107,105])+'</div></section>'+
+    '<div class="src">'+srcFold([106,107,105,200])+'</div></section>'+
     '<h2 class="secH"><b>'+t("hmT")+'</b></h2><section class="card"><ul class="notes" style="margin-top:0">'+["hm1","hm2","hm3","hm4"].map(function(k){return '<li>'+t(k)+'</li>'}).join("")+'</ul>'+
     '<div class="src">'+srcFold([117,118])+'</div>'+info('<div class="mcs">'+I("alert","s")+' '+t("hmPriv")+'</div>')+'</section>'+
     '<button class="btn" id="tmGo">'+I("clock")+t("hlTm")+'</button><button class="btn ghost" data-tab="">'+t("hlCards")+'</button>'+awkHtml();
@@ -3292,7 +3401,8 @@ document.addEventListener("click",function(e){
   if(el.id==="instBtn"){if(dip){dip.prompt();dip=null;el.hidden=true}return}
   if(el.id==="idEdit"){renderId(true);return}
   if(el.id==="helperGo"){prime();goHash("helper");return}
-  if(el.id==="tmGo"){goHash("timer");return}
+  if(el.id==="tmGo"||el.id==="tmGoC"){goHash("timer");return}
+  if(el.id==="sayRead"){prime();say(SAYK.map(function(x){return t(x).replace(/\{N\}/g,"")}).join(lang==="zh"?"。":". "));return}
   if(el.id==="nfGo"){goHash("notify");return}
   if(el.id==="nfAdd"){closeSheet();goHash("me");setTimeout(function(){renderId(true);var f=document.querySelector('#idBox [data-f="ice"]');if(f)try{f.scrollIntoView({block:"center"});f.focus()}catch(x){}},60);return}
   if(el.id==="nfLocRe"){nfLocate();return}
@@ -3330,6 +3440,7 @@ document.addEventListener("click",function(e){
     document.querySelectorAll("#idBox [data-rk]").forEach(function(b){if(b.getAttribute("aria-pressed")==="true")rs.push(b.dataset.rk)});if(rs.length)d.risk=rs;
     var od=getId();if(!idHas(od)&&idHas(d)&&load("ec_prhint")!=="1"){prHintOnce=true;store("ec_prhint","1")}
     if(rs.indexOf("preg")>=0){d.pregAt=od.pregAt||Date.now();if(d.due&&!dueOk(d.due))delete d.due}else delete d.due;
+    if(d.base){d.baseAt=(od.base===d.base&&od.baseAt)?od.baseAt:Date.now()}
     var Ps=profs();Ps.list[Ps.cur].d=d;var pn=$("pfN");if(pn)Ps.list[Ps.cur].n=pn.value.trim().slice(0,30);saveProfs(Ps);renderId(false);window.scrollTo(0,0);return}
   if(el.id==="idClear"){setId({});renderId(true);return}
   if(el.id==="mlGo"){goTab("more");setTimeout(function(){var f=$("fb");if(f)try{f.scrollIntoView({block:"start"});f.focus({preventScroll:true})}catch(x){}},30);return}
@@ -3819,7 +3930,7 @@ miOther:["其他品牌手表的跌倒检测，请看厂家官方说明（我们�
 
 /* ---------- R152：“全部步骤”模式下打开朗读 → 从头读完全部步骤 ---------- */
 function cardReadAll(k){if(!("speechSynthesis" in window))return;
-  var N=digits(C[cc()].amb),seq=[[L(k.when).replace(/\{N\}/g,N),lang]];
+  var N=digits(C[cc()].amb),seq=[[L(k.when).replace(/\{N\}/g,N),lang]];if(k.when2)seq.push([L(k.when2).replace(/\{N\}/g,N),lang]);
   k.steps.forEach(function(s,j){seq.push([t("rdStep").replace("{a}",j+1)+"。"+stepPlain(k,j),lang])});
   seq.push([t("dontT")+"。"+k.dont.map(L).join(" "),lang]);
   var sk=speakSeq(seq,null);if(sk===null){spkFail();return}
@@ -3984,6 +4095,36 @@ T.bcTips=[T.bcTips[0].replace("<p>iPhone 静音键打开时，本页已请求“
 applyFs();
 window.addEventListener("pageshow",function(){if(fsMode==="sys")applyFs()});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&fsMode==="sys")applyFs()});
+
+/* v0.15.0 新增来源 194–220（核实日期 2026-12-07；由独立检查者交叉核对，见更新说明） */
+SRC[194]=["安塔拉通讯社（印尼国家通讯社，2025-03-25）：通信与数字部称 112 已在 141 个县市开通，含救护车","ANTARA (Indonesian state news agency, 25 Mar 2025): Ministry of Communication and Digital says 112 is active in 141 regencies/cities, incl. ambulance","https://www.antaranews.com/berita/4735525/layanan-panggilan-darurat-112-siaga-untuk-masyarakat-di-lebaran-2025"];
+SRC[195]=["澳大利亚 healthdirect（政府资助）：健康热线 1800 022 222，每天 24 小时；需要救护车请立即拨 000（用手机打可能收费）","healthdirect Australia (government-funded): helpline 1800 022 222, 24 hours a day; call triple zero (000) for an ambulance (mobile charges may apply)","https://www.healthdirect.gov.au/healthdirect-helpline"];
+SRC[196]=["印尼卫生部（2016-07）：119 医疗急救免费；没有当地急救中心（PSC）的地区由全国指挥中心（NCC）接听","Indonesian Ministry of Health: 119 medical emergency is free; where there is no local centre (PSC) the National Command Centre answers","https://www.kemkes.go.id/eng/layanan-119-terobosan-baru-layanan-kegawatdaruratan-medik-di-indonesia"];
+SRC[197]=["英国西北救护车服务（NHS）：打 999 时会被问什么（位置、呼吸、清醒、年龄、性别、病史）","North West Ambulance Service (NHS): what happens with your call (location, breathing, conscious, age, gender, medical history)","https://nwas.nhs.uk/?p=168"];
+SRC[198]=["东英格兰救护车服务（NHS）：派车后会请你留在电话上，接线员教你怎么帮病人","East of England Ambulance Service (NHS): you will be asked to stay on the phone so the call handler can advise you","https://www.eastamb.nhs.uk/your-service/999"];
+SRC[199]=["新西兰 St John：叫救护车（接线员让你挂之前不要挂断）","Hato Hone St John (NZ): calling an ambulance (do not hang up until the call handler tells you to)","https://www.stjohn.org.nz/first-aid/first-aid-library/calling-an-ambulance/"];
+SRC[200]=["劳动报（腾讯新闻转载，2026-08-03）：上海市医疗急救调度指挥中心——说清救护车从哪个车行门进","Laodong Bao (via Tencent News, 3 Aug 2026): Shanghai medical emergency dispatch centre — say which vehicle gate the ambulance should use","https://news.qq.com/rain/a/20260803A08S7O00"];
+SRC[201]=["川观新闻（2026-09）：成都市急救指挥中心——听从调度员指令，中途不要随意挂断电话","Sichuan Daily Chuanguan News (Sept 2026): Chengdu emergency command centre — follow the dispatcher, do not hang up midway","https://cbgc.scol.com.cn/news/7964264"];
+SRC[202]=["央视新闻（光明网转载，2026-10-29）：记住“中风120”口诀；说清疑似卒中、地址和发病时间；平卧头偏一侧；不喂水喂食喂药；不要自驾","CCTV News (via Guangming Online, 29 Oct 2026): ‘Stroke 1-2-0’; say suspected stroke, address and onset time; lie flat, head to one side; nothing by mouth; do not drive","https://m.gmw.cn/2026-10/29/content_1304580637.htm"];
+SRC[203]=["新华网（2025-10-29）：防治卒中——“中风120”；不可自行吃阿司匹林等药物；平卧、头偏向一侧，不可喂食喂药","Xinhua (29 Oct 2025): stroke — ‘Stroke 1-2-0’; no aspirin or other medicines; lie flat, head to one side, nothing by mouth","https://www.news.cn/politics/20251029/2b77bd1082e9440581ae715f54c13a70/c.html"];
+SRC[204]=["环球网：国家卫健委发布 2025 年世界卒中日宣传要点（“中风120”；不要自行驾车或由家人送医）","Huanqiu: National Health Commission 2025 World Stroke Day key messages (‘Stroke 1-2-0’; do not drive or have family drive)","https://society.huanqiu.com/article/4OwinB4XITS"];
+SRC[205]=["美国卒中协会：Learn to BE FAST（平衡、眼睛、脸、手臂、言语、时间）","American Stroke Association: Learn to B.E. F.A.S.T. (balance, eyes, face, arm, speech, time)","https://www.stroke.org/fast"];
+SRC[206]=["美国疾控中心 CDC：中风的症状（BE FAST；记下症状最早出现的时间）","US CDC: Signs and symptoms of stroke (BE FAST; note when symptoms first appear)","https://www.cdc.gov/stroke/signs-symptoms/index.html"];
+SRC[207]=["英国心脏基金会 BHF：心脏病发作症状（较少见：剧烈腹痛、焦虑、咳嗽或喘鸣）","British Heart Foundation: heart attack symptoms (less common: severe tummy pain, anxiety, coughing or wheezing)","https://www.bhf.org.uk/heartattack"];
+SRC[209]=["美国国家医学图书馆 MedlinePlus：心脏病发作症状（老人、糖尿病患者、女性可能几乎不胸痛，只有气短、乏力、虚弱）","US National Library of Medicine MedlinePlus: heart attack symptoms (older adults, people with diabetes and women may have little or no chest pain; breathlessness, fatigue, weakness)","https://medlineplus.gov/ency/imagepages/9807.htm"];
+SRC[210]=["环球网（2021-11-20）：北京急救中心——心梗也有不典型症状（腹痛、肩背痛）；有家属在调度员挂电话前自己先挂了","Huanqiu (20 Nov 2021): Beijing Emergency Medical Centre — heart attacks can be atypical (stomach, shoulder or back pain); a relative hung up before the dispatcher did","https://china.huanqiu.com/article/45f0NWDztgL"];
+SRC[211]=["NHS：脓毒症（老人、5 岁以下孩子的危险信号；老人较少发高烧；觉得很不对劲就立即求助）","NHS: Sepsis (danger signs in older people and children under 5; high temperature less common in older adults; get help if something seems seriously wrong)","https://www.nhs.uk/conditions/sepsis/"];
+SRC[212]=["NHS：突然糊涂（谵妄）——有人突然糊涂，去急诊或拨 999","NHS: Sudden confusion (delirium) — go to A&E or call 999 if someone suddenly becomes confused","https://www.nhs.uk/conditions/confusion/"];
+SRC[213]=["伦敦救护车服务（NHS）：怀孕时什么情况拨 999（大量出血、气短、头痛、抽搐等）","London Ambulance Service (NHS): calling 999 if you are pregnant (heavy bleeding, breathlessness, headache, seizure, etc.)","https://www.londonambulance.nhs.uk/our-services/emergency-care-999/calling-999/advice-if-you-are-due-to-give-birth/"];
+SRC[214]=["NHS：怀孕期间阴道出血（伴剧烈腹痛、肩膀痛、头晕或晕倒时拨 999）","NHS: Vaginal bleeding in pregnancy (call 999 with severe tummy pain, shoulder pain, dizziness or fainting)","https://www.nhs.uk/pregnancy/common-symptoms/vaginal-bleeding"];
+SRC[215]=["KBV 116117 宣传单：危及生命的情况请直接拨 112","KBV 116117 leaflet: for life-threatening symptoms call 112 directly","https://www.kbv.de/documents/infothek/publikationen/patienteninfo/116117/116117-flyer.pdf"];
+SRC[216]=["新西兰卫生署 Health NZ：Healthline 0800 611 116，免费，24 小时","Health New Zealand: Healthline 0800 611 116, free, 24/7","https://info.health.nz/services-support/healthline"];
+SRC[217]=["德国联邦法定医疗保险医师协会 KBV：116117 医生值班服务（诊所关门时）","German National Association of Statutory Health Insurance Physicians (KBV): 116117 on-call doctors (when practices are closed)","https://www.kbv.de/positionen/dossiers/notfallversorgung/patientenservice-116117"];
+SRC[218]=["美国国立神经疾病与卒中研究所 NINDS：中风症状（记下开始时间；不要自己开车或让人开车送医）","US NINDS: Stroke signs and symptoms (note when they start; do not drive or have someone drive them)","https://www.ninds.nih.gov/health-information/stroke/signs-and-symptoms"];
+SRC[219]=["美国联合委员会 The Joint Commission：“最后一次正常时间”与发病时间的区别","The Joint Commission: Time last known well vs symptom onset","https://jointcommission.org/standards/standard-faqs/advanced-dsc---comprehensive-stroke/performance-measurement-dspm/000001612"];
+SRC[220]=["NHS：什么时候打 999（危及生命打 999；拿不准时可先问 NHS 111）","NHS: When to call 999 (999 for life-threatening emergencies; if unsure, get help from NHS 111)","https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/"];
+(function(){var k={194:"gov",195:"gov",196:"gov",197:"gov",198:"gov",199:"pro",200:"other",201:"other",202:"gov",203:"gov",204:"gov",205:"pro",206:"gov",207:"pro",209:"gov",210:"gov",211:"gov",212:"gov",213:"gov",214:"gov",215:"gov",216:"gov",217:"gov",218:"gov",219:"pro",220:"gov"};for(var i in k)SRCK[i]=k[i]})();
+
 render();
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
 </script>
