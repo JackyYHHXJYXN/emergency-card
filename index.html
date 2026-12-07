@@ -1213,7 +1213,7 @@ var FEEDBACK_GOOGLE = _CFG.google||"";    // Google 表单链接，例如 https:
 var FEEDBACK_TENCENT = _CFG.tencent||"";  // 腾讯问卷链接，例如 https://wj.qq.com/s2/xxxx/xxxx/
 // 可选：Google 表单里"版本/国家/语言"那道简答题的编号（形如 entry.123456789）。填了以后会自动带入，留空也能用。
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.15.0";
+var VERSION = "MVP v0.15.1";
 var VERIFIED_ON = "2026-11-17";   // 全部国家号码的统一核实日期；某国单独复核后，在该国数据里加 v:"YYYY-MM-DD"
 // 固定的正式网址：分享、锁屏图片一律用它，不用当前地址栏（避免分享出 file:// 或预览地址）。分享链接里永远不放任何个人信息。
 var SITE_URL = "https://jackyyhhxjyxn.github.io/emergency-card/";
@@ -1267,10 +1267,10 @@ MY:{f:"🇲🇾",zh:"马来西亚",en:"Malaysia",lvl:"A",amb:"999",nums:[["999",
 VN:{f:"🇻🇳",zh:"越南",en:"Vietnam",lvl:"A",v:"2026-11-24",amb:"115",nums:[["113","报警","Police"],["114","火警","Fire"]],
   notes:[["越南为三个独立号码：113 警察、114 消防、115 医疗急救。","Vietnam uses three separate numbers: 113 police, 114 fire, 115 medical emergency."],
          ["112 在越南用于灾害、事故与搜救信息，不是通用急救号码；医疗急救请拨 115。","In Vietnam 112 is for disaster, incident and search-and-rescue reports, not a general emergency number; for medical emergencies call 115."]],src:[140,141]},
-ID:{f:"🇮🇩",zh:"印度尼西亚",en:"Indonesia",lvl:"A",v:"2026-12-07",amb:"112",
-  nums:[["119","卫生部医疗急救","Medical emergency (Ministry of Health)"],["118","救护车","Ambulance"],["110","报警","Police"],["113","火警","Fire"]],
-  notes:[["112 是法定统一紧急号码（开通的地区可派救护车），但由各县市自行开通，并非全国可用（官方 2025 年 3 月称只有 141 个县市开通）。打不通、没人接或不确定当地是否开通：马上改拨 119。","112 is the statutory single emergency number (it can send an ambulance where it runs), but each regency or city must set it up, so it does not work everywhere (in March 2025 officials said 141 regencies/cities had it). If it fails, nobody answers, or you are not sure it works locally: call 119 at once."],
-         ["119 为卫生部的医疗急救号码，手机和固话均可拨打，免费；当地没有急救中心时，由卫生部全国指挥中心协助接听。","119 is the Ministry of Health medical emergency number, free from mobiles and landlines; where there is no local centre, the ministry's national command centre helps."]],src:[39,194,38,196]},
+ID:{f:"🇮🇩",zh:"印度尼西亚",en:"Indonesia",lvl:"A",v:"2026-12-07",amb:"119",
+  nums:[["112","统一紧急号码（部分地区）","Single emergency number (some areas)"],["118","救护车","Ambulance"],["110","报警","Police"],["113","火警","Fire"]],
+  notes:[["拨 119：卫生部医疗急救号码，手机和固话均可拨打，免费；当地没有急救中心时，由卫生部全国指挥中心协助接听。","Call 119: the Ministry of Health medical emergency number, free from mobiles and landlines; where there is no local centre, the ministry's national command centre helps."],
+         ["112 是法定统一紧急号码（开通的地区可派救护车），但由各县市自行开通，并非全国可用（官方 2025 年 3 月称只有 141 个县市开通）。119 打不通或没人接时，可再试 112。","112 is the statutory single emergency number (it can send an ambulance where it runs), but each regency or city must set it up, so it does not work everywhere (in March 2025 officials said 141 regencies/cities had it). If 119 fails or nobody answers, try 112."]],src:[38,196,39,194]},
 PH:{f:"🇵🇭",zh:"菲律宾",en:"Philippines",lvl:"A",amb:"911",nums:[],
   notes:[["911 为全国统一紧急热线（2025 年 9 月 11 日起全国推行），连接警察、消防、医疗和灾害救援。","911 is the unified national emergency hotline (rolled out nationwide from 11 Sept 2025) for police, fire, medical and disaster response."]],src:[40]},
 IN:{f:"🇮🇳",zh:"印度",en:"India",lvl:"A",v:"2026-11-24",amb:"112",nums:[["108","救护车（多数邦）","Ambulance (most states)"],["100","报警","Police"],["101","火警","Fire"]],
